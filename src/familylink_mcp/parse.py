@@ -231,6 +231,18 @@ def restriction(item: list, names: dict) -> dict:
     }
 
 
-def device_restrictions(response: list, names: dict) -> list[dict]:
+def restriction_items(response: list) -> list[list]:
     groups = response[1] if len(response) > 1 and response[1] else []
-    return [restriction(item, names) for group in groups for item in (group[2] or [])]
+    return [item for group in groups for item in (group[2] or [])]
+
+
+def device_restrictions(response: list, names: dict) -> list[dict]:
+    return [restriction(item, names) for item in restriction_items(response)]
+
+
+def restriction_tokens(response: list, names: dict) -> list[dict]:
+    """Restrictions with the device id and the opaque token needed to update them."""
+    return [
+        restriction(item, names) | {"device_id": item[0][-1], "token": item[3] if len(item) > 3 else None}
+        for item in restriction_items(response)
+    ]

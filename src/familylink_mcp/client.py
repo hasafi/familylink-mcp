@@ -4,6 +4,7 @@ import time
 import httpx
 
 BASE = "https://kidsmanagement-pa.clients6.google.com/kidsmanagement/v1"
+RPC_BASE = "https://kidsmanagement-pa.clients6.google.com/$rpc/google.kidsmanagement.v1.KidsManagementService"
 ORIGIN = "https://familylink.google.com"
 API_KEY = "AIzaSyAQb1gupaJhY3CXQy2xmTwJMcjmot3M2hw"
 PROTOBUF_JSON = "application/json+protobuf"
@@ -74,6 +75,16 @@ class Client:
         return (
             response.json() if response.status_code == 200
             else fail(f"{method} {path}: HTTP {response.status_code} {response.text[:300]}")
+        )
+
+    def rpc(self, method: str, body: str):
+        """Call a KidsManagementService method that has no REST mapping (as the web app does)."""
+        response = self.http.request(
+            "POST", f"{RPC_BASE}/{method}", content=body, headers=self._headers(self.authuser, PROTOBUF_JSON)
+        )
+        return (
+            response.json() if response.status_code == 200
+            else fail(f"{method}: HTTP {response.status_code} {response.text[:300]}")
         )
 
     def get(self, path: str, **params):

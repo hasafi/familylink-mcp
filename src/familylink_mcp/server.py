@@ -113,6 +113,18 @@ def set_websites(child: Child, block: Sites = [], allow: Sites = [], remove: Sit
 
 
 @mcp.tool()
+def set_device_restriction(
+    child: Child,
+    device: Device,
+    setting: Annotated[str, Field(description="Setting name as shown by get_settings device_restrictions, e.g. 'Apps from unknown sources', 'Developer options', 'Change default apps'")],
+    allowed: bool,
+) -> list[dict]:
+    """Allow or disallow a device setting (unknown sources, developer options, add/remove user, edit date & time, change default apps).
+    Returns the device's restrictions read back from Google."""
+    return family.set_device_restriction(child, device, setting, allowed)
+
+
+@mcp.tool()
 def set_contacts(child: Child, level: Literal["anyone", "added_by_parent", "added_by_parent_and_groups"]) -> str:
     """Who the child can call and text."""
     return family.set_contacts(child, level)

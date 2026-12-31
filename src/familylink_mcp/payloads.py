@@ -73,6 +73,10 @@ def device_restrictions_query(child_id: str) -> str:
     return dump([None, child_id, None, None, None, None, [[2]]])
 
 
+def restriction_update(child_id: str, token: str, allowed: bool) -> str:
+    return dump([None, child_id, token, [1 if allowed else 0]])
+
+
 def website_exceptions(block: list[str], allow: list[str], remove: list[tuple[str, str]]) -> str:
     """Named JSON (not json+protobuf). Types are upper case on write, lower case on read."""
     def entries(items):

@@ -64,3 +64,8 @@ def test_website_exceptions():
     assert body(payloads.website_exceptions([], [], [("*.tiktok.com", "block")])) == {
         "removedWebsiteExceptions": [{"pattern": "*.tiktok.com", "exceptionType": "BLOCK"}]
     }
+
+
+def test_restriction_update():
+    assert body(payloads.restriction_update("c1", "tok", False)) == [None, "c1", "tok", [0]]
+    assert body(payloads.restriction_update("c1", "tok", True)) == [None, "c1", "tok", [1]]

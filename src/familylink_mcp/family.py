@@ -71,11 +71,24 @@ class Family:
     def device_names(self, apps_and_usage: dict) -> dict:
         return {d["id"]: d["name"] for d in parse.devices(apps_and_usage)}
 
-    def device_restrictions(self, child_id: str, names: dict) -> list[dict]:
-        response = self.client.request(
+    def restrictions_response(self, child_id: str) -> list:
+        return self.client.request(
             "POST", self.people(child_id, "restrictions:listByGroups"), body=payloads.device_restrictions_query(child_id)
         )
-        return parse.device_restrictions(response, names)
+
+    def device_restrictions(self, child_id: str, names: dict) -> list[dict]:
+        return parse.device_restrictions(self.restrictions_response(child_id), names)
+
+    def set_device_restriction(self, name: str, device: str, setting: str, allowed: bool) -> list[dict]:
+        cid = self.child(name)["id"]
+        names = self.device_names(self.apps_and_usage(cid))
+        target = self.device(cid, device)
+        items = [r for r in parse.restriction_tokens(self.restrictions_response(cid), names) if r["device_id"] == target["id"]]
+        found = pick(items, setting, "Setting", "setting")
+        if not found["token"]:
+            fail(f"Setting '{found['setting']}' on {target['name']} cannot be changed")
+        self.client.rpc("UpdateRestriction", payloads.restriction_update(cid, found["token"], allowed))
+        return [r for r in self.device_restrictions(cid, names) if r["device"] == target["name"]]
 
     def settings(self, name: str) -> dict:
         kid = self.child(name)

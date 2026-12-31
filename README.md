@@ -22,6 +22,7 @@ It talks to the same private API as [familylink.google.com](https://familylink.g
 | `lock_device` | Lock or unlock a device now |
 | `add_time` / `remove_extra_time` | Give or withdraw extra time today |
 | `set_contacts` | Who the child can call and text |
+| `set_device_restriction` | Allow or disallow a device setting: apps from unknown sources, developer options, add/remove user, edit date & time, change default apps |
 | `set_websites` | Always block, always allow or remove Chrome website entries (`www.example.com`, `*.example.com`, `*.example.*`) |
 
 Every write reads the state back from Google and returns it.

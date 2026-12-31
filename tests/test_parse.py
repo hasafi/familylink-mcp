@@ -111,3 +111,17 @@ def test_google_play_summary():
 def test_bonus_override():
     assert parse.is_bonus({"deviceId": "d1", "action": "unlockFor"}, "d1")
     assert not parse.is_bonus({"deviceId": "d1", "action": "lock"}, "d1")
+
+
+def test_restriction_tokens():
+    item = [
+        [None, None, None, None, ["DISALLOW_INSTALL_UNKNOWN_SOURCES", 1], 2, None, None, "d1"],
+        ["Apps from unknown sources", None, 1, [0], None, None, [["Allow", "Don't allow"]]],
+        [0],
+        "token",
+    ]
+    result = parse.restriction_tokens([[None, "1"], [[2, None, [item]]]], {"d1": "Phone"})
+    assert result == [{
+        "device": "Phone", "setting": "Apps from unknown sources", "allowed": False, "meaning": "Don't allow",
+        "device_id": "d1", "token": "token",
+    }]
